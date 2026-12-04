@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "WAYTELGRM",
+  "short_name": "WAYTELGRM",
+  "description": "تواصل مع العالم بلغتك",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101b2a",
+  "theme_color": "#101b2a",
+  "icons": [
+    { "src": "/waytelgrm.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
