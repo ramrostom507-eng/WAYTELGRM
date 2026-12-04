@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowUpRight, Check, Globe2, LogOut, MessageCircle, Moon, Plus, Search, Send, ShieldCheck, Smartphone, Sun, UserRound, X } from 'lucide-react'
+import { ArrowUpRight, Check, Globe2, LogOut, MessageCircle, Moon, Plus, Search, Send, ShieldCheck, Sun, UserRound, X } from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 
@@ -35,6 +35,11 @@ export default function App() {
   const loadProfile = useCallback(async (userId: string) => {
     const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
     if (data) {
+      if (!data.username) {
+        const username = 'user_' + userId.slice(0, 8)
+        const { data: updated } = await supabase.from('profiles').update({ username }).eq('id', userId).select('*').single()
+        if (updated) { setProfile(updated as Profile); setLanguage(updated.preferred_language || 'ar'); return }
+      }
       setProfile(data as Profile)
       setLanguage(data.preferred_language || 'ar')
       return
@@ -42,7 +47,7 @@ export default function App() {
     const user = (await supabase.auth.getUser()).data.user
     const name = user?.phone || 'WAYTELGRM user'
     const { data: created, error } = await supabase.from('profiles').upsert({
-      id: userId, display_name: name, bio: '', preferred_language: 'ar',
+      id: userId, username: 'user_' + userId.slice(0, 8), display_name: name, bio: '', preferred_language: 'ar',
     }).select('*').single()
     if (error) setNotice('تعذر إنشاء الملف الشخصي: ' + error.message)
     else setProfile(created as Profile)
